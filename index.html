@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Forehead Party Game</title>
+<meta name="theme-color" content="#ff5a36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, warm, game-night — a party box you pull off the shelf after dinner.
+   IDEA: a stack of bright guess cards; the phone becomes the card on your forehead.
+   PICTURE: the deck grid itself — chunky coloured cards you tap to deal.
+   COLOUR and TYPE: tangerine-red ground, white ink, cards in sun-yellow, teal, sky, pink; Lilita One + Nunito.
+   LAYOUT: modest title, round settings, deck grid, custom deck, how-to; full-screen card stage for play. */
+:root{color-scheme:light dark;--bg:light-dark(#ff5a36,#2b0d07);--ink:light-dark(#fff,#ffe9e2);--panel:light-dark(#fff,#3d150c);--pink:light-dark(#26130e,#ffe9e2);--soft:light-dark(rgba(255,255,255,.22),rgba(255,255,255,.08))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,.word,.tile b,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(40px,9vw,64px);line-height:1;margin:0 0 6px}
+h2{font-size:28px;line-height:1.05;margin:0 0 12px}
+.lede{margin:0;max-width:60ch;font-size:17px;font-weight:700;opacity:.95}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.lbl{font-weight:800;margin-inline-end:4px}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:4px}
+.seg button,.btn{font:800 16px Nunito,sans-serif;border:0;cursor:pointer;min-height:44px;border-radius:999px;padding:0 16px;color:inherit;background:none}
+.seg button[aria-pressed=true]{background:#fff;color:#c2361a}
+button:focus-visible,textarea:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.tile{position:relative;text-align:left;border:0;cursor:pointer;border-radius:18px;padding:18px 16px 16px;min-height:132px;color:#1c1410;background:var(--c);box-shadow:0 6px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.55);display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.tile b{font-size:24px;line-height:1.05}
+.tile small{font:700 14px Nunito,sans-serif;opacity:.75}
+.tile i{position:absolute;bottom:14px;right:12px;font:800 13px Nunito;font-style:normal;background:#1c1410;color:#fff;border-radius:999px;padding:2px 9px}
+.tile .em,.pic{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile .em{font-size:26px;line-height:1.2;margin:6px 0;white-space:nowrap;letter-spacing:4px}
+.pic{font-size:calc(var(--ch) * .42);line-height:1.1}.pic:empty{display:none}
+.panel{background:var(--panel);color:var(--pink);border-radius:20px;padding:20px}
+textarea{width:100%;min-height:130px;font:16px/1.4 Nunito,sans-serif;border-radius:12px;border:2px solid rgba(0,0,0,.15);padding:12px;background:light-dark(#fff7f3,#2b0d07);color:inherit}
+.btn.solid{background:#ff5a36;color:#fff}
+.btn.dark{background:#1c1410;color:#fff}
+.muted{opacity:.75;font-size:14px;margin:8px 0 0}
+ol{margin:0;padding-inline-start:22px}ol li{margin:6px 0;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+/* play stage */
+.stage{position:fixed;inset:0;background:#0e4f5c;z-index:10;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.card{position:absolute;top:50%;left:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:background .15s;background:#0e4f5c}
+.card.ok{background:#1fae55}.card.no{background:#ff8a1c}.card.over{background:#ff5a36}
+.word{width:90%;line-height:1.02;overflow:hidden;overflow-wrap:normal;word-break:keep-all;text-wrap:balance;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.sub{font-weight:800;font-size:calc(var(--ch) * .055);margin-top:2%;opacity:.9;max-width:90%}
+.top{position:absolute;top:4%;left:5%;right:5%;display:flex;justify-content:space-between;font:400 calc(var(--ch) * .08) "Lilita One",sans-serif;pointer-events:none}
+.top .low{color:#ffd23f}
+.zones{position:absolute;inset:0;display:none}
+.card[data-p=play] .zones{display:flex}
+.zones div{flex:1;display:flex;align-items:flex-end;padding:4%}
+.zones div:last-child{justify-content:flex-end}
+.chip{font:800 calc(var(--ch) * .05) Nunito,sans-serif;padding:.35em .9em;border-radius:999px;background:rgba(255,255,255,.16)}
+.tools{position:absolute;bottom:4%;left:0;right:0;display:none;justify-content:center;gap:12px}
+.card[data-p=ready] .tools{display:flex}
+.tools .btn{background:rgba(255,255,255,.18);color:#fff}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(20,8,4,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.sheet .panel{width:min(520px,100%);max-height:88vh;overflow:auto}
+.big{font-size:64px;line-height:1;color:#ff5a36}
+.res{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}
+.res li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;font-weight:800;background:light-dark(#f4f4f4,#2b0d07)}
+.res li.y span{color:#1a9a4b}.res li.n{opacity:.6}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.tile,.card{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Forehead</h1>
+  <p class="lede">The hold-it-up, shout-the-clues party game. Pick a deck, put the phone on your forehead facing your friends, and guess the word before time runs out.</p>
+  <div class="row">
+    <span class="lbl">Round</span>
+    <div class="seg" id="secs"></div>
+    <span class="lbl" style="margin-inline-start:8px">Sound</span>
+    <div class="seg" id="snd"><button data-v="1">On</button><button data-v="0">Off</button></div>
+  </div>
+</header>
+<main>
+  <section class="band" style="padding-top:0"><div class="grid" id="grid"></div></section>
+  <section class="band cols" style="padding-top:0">
+    <div class="panel">
+      <h2>Make your own deck</h2>
+      <textarea id="custom" placeholder="One per line or separated by commas — inside jokes, family names, favorite teams…"></textarea>
+      <div class="row"><button class="btn solid" id="playCustom">Play my deck</button><span class="muted" id="cCount" style="margin:0"></span></div>
+    </div>
+    <div class="panel">
+      <h2>How to play</h2>
+      <ol>
+        <li>Turn the phone sideways and hold it on your forehead, screen facing out.</li>
+        <li>Friends give clues, act it out or hum — no saying the word.</li>
+        <li>Got it? Tap with your right hand. Stuck? Tap with your left hand to pass.</li>
+        <li>On phones that allow motion, tilting down scores and tilting up passes.</li>
+      </ol>
+      <p class="muted">Little ones who can't read yet: the Picture decks show a big picture with every word, so they can give clues too.</p>
+      <p class="muted">Word sideways on screen? Tap Turn card before the round starts. Rotation lock on is fine.</p>
+    </div>
+  </section>
+</main>
+
+<div class="stage" id="stage" hidden>
+  <div class="card" id="card" data-p="ready">
+    <div class="top"><span id="tmr"></span><span id="sc"></span></div>
+    <div class="pic" id="pic"></div>
+    <div class="word" id="word"></div>
+    <div class="sub" id="sub"></div>
+    <div class="zones"><div id="zOk"><span class="chip">Got it</span></div><div id="zNo"><span class="chip">Pass</span></div></div>
+    <div class="tools"><button class="btn" id="turn">Turn card</button><button class="btn" id="quit">Back</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px">
+      <div><div class="muted" id="rDeck" style="margin:0"></div><div class="big" id="rScore"></div></div>
+      <div class="muted" id="rNote" style="text-align:right"></div>
+    </div>
+    <ul class="res" id="rList"></ul>
+    <div class="row" style="margin-top:0"><button class="btn solid" id="again">Play again</button><button class="btn dark" id="home">Pick a deck</button></div>
+  </div>
+</div>
+
+<script>
+{
+const D=[
+["Thanksgiving","#ffd23f","Turkey|Pumpkin pie|Cranberry sauce|Stuffing|Mashed potatoes|Gravy|Pilgrim|Mayflower|Wishbone|Football|Parade|Leftovers|Sweet potatoes|Corn on the cob|Pecan pie|Food coma|Black Friday|Carving the turkey|Cornucopia|Green bean casserole|Dinner rolls|Kids' table|Nap on the couch|Thankful|Oven mitts|Elastic waistband|Apple cider|Giant balloon|Grandma|Second helping|Dishwasher|Gobble gobble|Pie crust|Turkey baster|Harvest|Scarecrow|Hayride|Falling leaves|Plymouth Rock|Whipped cream","Tonight"],
+["Picture animals","#ffb4d2","Dog~🐶|Cat~🐱|Cow~🐮|Pig~🐷|Horse~🐴|Sheep~🐑|Chicken~🐔|Duck~🦆|Frog~🐸|Monkey~🐒|Elephant~🐘|Lion~🦁|Tiger~🐯|Bear~🐻|Panda~🐼|Bunny~🐰|Mouse~🐭|Fox~🦊|Giraffe~🦒|Zebra~🦓|Penguin~🐧|Owl~🦉|Snake~🐍|Turtle~🐢|Fish~🐟|Shark~🦈|Whale~🐳|Dolphin~🐬|Octopus~🐙|Crab~🦀|Butterfly~🦋|Bee~🐝|Spider~🕷️|Snail~🐌|Dinosaur~🦖|Kangaroo~🦘|Gorilla~🦍|Crocodile~🐊|Bat~🦇|Turkey~🦃","Pictures"],
+["Picture things","#7ee0d2","Pizza~🍕|Banana~🍌|Apple~🍎|Ice cream~🍦|Cookie~🍪|Birthday cake~🎂|Hot dog~🌭|Taco~🌮|Popcorn~🍿|Carrot~🥕|Corn~🌽|Pumpkin~🎃|Pie~🥧|Car~🚗|Fire truck~🚒|Airplane~✈️|Rocket~🚀|Train~🚂|Bike~🚲|Sailboat~⛵|Tractor~🚜|Soccer ball~⚽|Football~🏈|Balloon~🎈|Present~🎁|Teddy bear~🧸|Book~📖|Guitar~🎸|Drum~🥁|Umbrella~☂️|Sun~☀️|Snowman~⛄|Rainbow~🌈|Moon~🌙|Tree~🌳|Flower~🌸|Toothbrush~🪥|Crown~👑|Robot~🤖|Ghost~👻","Pictures"],
+["Animals","#2ec4b6","Elephant|Kangaroo|Penguin|Giraffe|Octopus|Sloth|Flamingo|Gorilla|Shark|Porcupine|Peacock|Crocodile|Bat|Skunk|Snail|Llama|Dolphin|Owl|Squirrel|Chameleon|Jellyfish|Hippo|Koala|Woodpecker|Lobster|Raccoon|Moose|Bald eagle|Cheetah|Hamster|Polar bear|Rattlesnake|Seahorse|Turtle|Zebra|Beaver|Chicken|Frog|Goat|Horse"],
+["Act it out","#4cc9f0","Brushing teeth|Riding a bike|Swimming|Juggling|Flying a kite|Changing a diaper|Mowing the lawn|Surfing|Fishing|Typing|Ice skating|Doing laundry|Taking a selfie|Walking a dog|Skydiving|Climbing a ladder|Playing guitar|Jump rope|Milking a cow|Washing a car|Shoveling snow|Bowling a strike|Painting a wall|Lifting weights|Sneezing|Yawning|Karate|Rowing a boat|Hula hoop|Golf swing|Tightrope walking|Baking a cake|Opening a jar|Robot dance|Zombie walk|Riding a horse|Threading a needle|Playing drums|Putting on a tie|Blowing up a balloon"],
+["Movies","#ff85a1","Titanic|Jaws|Star Wars|Toy Story|Frozen|Finding Nemo|The Lion King|Jurassic Park|Home Alone|E.T.|Shrek|Rocky|Back to the Future|Ghostbusters|The Wizard of Oz|Cars|Up|The Incredibles|Elf|Ratatouille|Monsters, Inc.|Top Gun|Moana|Coco|Spider-Man|Harry Potter|Minions|Kung Fu Panda|Inside Out|The Sandlot|Space Jam|Encanto|Madagascar|Zootopia|Ice Age|The Princess Bride|Jumanji|Twister|Grease|The Karate Kid"],
+["Food","#ff9f1c","Pizza|Taco|Sushi|Spaghetti|Pancakes|Hot dog|Ice cream|Popcorn|Burrito|Waffle|Cheeseburger|Bacon|Pretzel|Donut|Nachos|Grilled cheese|Chicken wings|Lasagna|Watermelon|Banana|Pickle|Cotton candy|Corn dog|French fries|Meatball|Cereal|Lemonade|Cupcake|Peanut butter|Avocado|S'mores|Fortune cookie|Mac and cheese|Bagel|Chili|Deep dish pizza|Ramen|Popsicle|Brownie|Cinnamon roll"],
+["Around the house","#f4f1ea","Toaster|Vacuum|Remote control|Toilet paper|Couch|Refrigerator|Doorbell|Ceiling fan|Bunk bed|Alarm clock|Bathtub|Lawn mower|Microwave|Smoke detector|Laundry basket|Pillow|Garage door|Mailbox|Junk drawer|Blender|Thermostat|Mop|Light switch|Hammer|Ladder|Coffee maker|Trash can|Doormat|Christmas lights|Fire extinguisher|Shower curtain|Wi-Fi router|Rocking chair|Fish tank|Ironing board|Recliner|Sprinkler|Flashlight|Grill|Dog bed"],
+["Jobs","#b8e05c","Firefighter|Dentist|Astronaut|Chef|Teacher|Pilot|Plumber|Lifeguard|Mail carrier|Magician|Farmer|Barber|Detective|Referee|Zookeeper|Veterinarian|Clown|Librarian|Mechanic|Construction worker|Waiter|Photographer|Scientist|Truck driver|Nurse|Judge|Cowboy|DJ|Mime|Painter|Police officer|Weather forecaster|Lumberjack|Ballerina|Coach|Pirate|Baker|Garbage collector|News anchor|Tour guide"],
+["Sports & games","#9bb7ff","Basketball|Soccer|Baseball|Hockey|Golf|Tennis|Bowling|Wrestling|Skateboarding|Volleyball|Ping pong|Hide and seek|Tag|Monopoly|Chess|Cornhole|Dodgeball|Hopscotch|Touchdown|Home run|Slam dunk|Hat trick|Marathon|Pole vault|Tug of war|Musical chairs|Video games|Fantasy football|Kickball|Archery|Boxing|Bobsled|Water polo|Rock paper scissors|Duck duck goose|Freeze tag|Trampoline|Mini golf|Go-karts|Bingo"],
+["Famous places","#ffc2a8","Eiffel Tower|Grand Canyon|Statue of Liberty|Great Wall of China|Pyramids|Mount Rushmore|Niagara Falls|Disney World|Las Vegas|Hollywood|White House|Big Ben|Golden Gate Bridge|Hawaii|Antarctica|Times Square|Yellowstone|The Moon|Mount Everest|Venice|Australia|Alaska|Leaning Tower of Pisa|Sahara Desert|Amazon rainforest|Wrigley Field|The Bean|Route 66|Space station|North Pole|Stonehenge|Taj Mahal|Colosseum|Area 51|Death Valley|Hoover Dam|Nashville|Tokyo|New Orleans|Mall of America"],
+["Kids mix","#ffe66d","Dinosaur|Unicorn|Robot|Superhero|Rainbow|Pirate ship|Dragon|Bubbles|Snowman|Rocket|Ice cream truck|Sandcastle|Monkey bars|Teddy bear|Fire truck|Volcano|Tooth fairy|Treasure map|Slide|Mermaid|Butterfly|Lego|Pajamas|Bunny|Puppy|Balloon|School bus|Train|Kite|Cookie|Swing|Mud puddle|Ninja|Pizza party|Tickle|Bath time|Juice box|Hiccups|Bounce house|Sleepover"]
+].map(([name,c,w,tag],i)=>{const pics={};const words=w.split('|').map(x=>{const[a,p]=x.split('~');if(p)pics[a]=p;return a});return{id:'d'+i,name,c,words,pics,tag}});
+
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('fh-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fh-'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let secs=store.get('secs',60),sound=store.get('snd',1),rot=store.get('rot',0);
+const used={};let deck=null,queue=[],results=[],phase='idle',endAt=0,iv=0,busyT=0,busy=false,armed=false,holdT=0,cdT=[];
+let sensor=false,up=0,xu=0,yu=0,ac=null,lock=null,cw=0,chh=0,lastTick=-1;
+
+/* ---------- home ---------- */
+$('secs').innerHTML=[30,60,90,120].map(s=>`<button data-v="${s}">${s}s</button>`).join('');
+const seg=(id,val)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==String(val)));
+seg('secs',secs);seg('snd',sound);
+$('secs').onclick=e=>{const b=e.target.closest('button');if(!b)return;secs=+b.dataset.v;store.set('secs',secs);seg('secs',secs)};
+$('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;sound=+b.dataset.v;store.set('snd',sound);seg('snd',sound)};
+$('grid').innerHTML=D.map((d,i)=>`<button class="tile" data-id="${d.id}" style="--c:${d.c}">${d.tag?`<i>${d.tag}</i>`:''}<b>${esc(d.name)}</b>${Object.keys(d.pics).length?`<span class="em">${Object.values(d.pics).slice(0,3).join(' ')}</span>`:''}<small>${d.words.length} cards</small></button>`).join('');
+$('grid').onclick=e=>{const t=e.target.closest('.tile');if(t)start(D.find(d=>d.id==t.dataset.id))};
+const ta=$('custom');ta.value=store.get('custom','');
+const parse=()=>[...new Set(ta.value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean))];
+const cc=()=>{const n=parse().length;$('cCount').textContent=n?n+' cards':'Add at least 3'};cc();
+ta.oninput=()=>{store.set('custom',ta.value);cc()};
+$('playCustom').onclick=()=>{const w=parse();if(w.length<3){ta.focus();return}start({id:'custom:'+w.join('|'),name:'My deck',words:w})};
+
+/* ---------- sound ---------- */
+function tone(f,d,type='sine',v=.18,at=0,to){if(!sound||!ac)return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={ok(){tone(660,.12,'triangle',.22);tone(990,.22,'triangle',.22,.1)},no(){tone(300,.28,'sawtooth',.1,0,150)},tick(){tone(900,.05,'square',.05)},cd(){tone(520,.15,'triangle',.2)},go(){tone(1040,.35,'triangle',.22)},end(){tone(200,.8,'sawtooth',.14);tone(250,.8,'sawtooth',.1)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- motion (works where the browser allows it; taps always work) ---------- */
+function onOri(e){if(e.beta==null||e.gamma==null)return;sensor=true;
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
+  up=Math.cos(b)*Math.cos(g);xu=-Math.cos(b)*Math.sin(g);yu=Math.sin(b);
+  if(phase=='ready'){autoRot();
+    if(Math.abs(up)<.35){holdT=holdT||performance.now();if(performance.now()-holdT>900)countdown()}else holdT=0;$('sub').textContent='Hold still to start, or tap';}
+  else if(phase=='play'&&!busy){if(armed){if(up<-.6)answer(true);else if(up>.6)answer(false)}else if(Math.abs(up)<.35)armed=true}}
+addEventListener('deviceorientation',onOri);
+function autoRot(){const portrait=innerHeight>innerWidth;let r=rot;
+  if(!portrait)r=0;else if(Math.abs(xu)>Math.abs(yu)+.2)r=xu>0?90:270;else if(Math.abs(yu)>Math.abs(xu)+.2)r=0;
+  if(r!==rot){rot=r;layout()}}
+
+/* ---------- stage ---------- */
+function layout(){const W=innerWidth,H=innerHeight,side=rot%180!==0;cw=side?H:W;chh=side?W:H;
+  const c=$('card');c.style.width=cw+'px';c.style.height=chh+'px';c.style.setProperty('--ch',chh+'px');
+  c.style.transform=`translate(-50%,-50%) rotate(${rot}deg)`;fit()}
+function fit(){const el=$('word');if(!el.textContent)return;const hp=!!$('pic').textContent;let fs=Math.min(chh*(hp?.16:.3),cw*(hp?.11:.17),190);el.style.fontSize=fs+'px';
+  while(fs>18&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>chh*(hp?.24:.6))){fs-=3;el.style.fontSize=fs+'px'}}
+addEventListener('resize',()=>{if(phase!='idle')layout()});
+function show(p,word,sub,pic){phase=p;$('card').dataset.p=p;$('pic').textContent=pic||'';$('word').textContent=word||'';$('sub').textContent=sub||'';fit()}
+function refill(){const pool=deck.words.filter(w=>!(used[deck.id]||new Set).has(w));const src=pool.length?pool:(used[deck.id]=new Set(),deck.words.slice());
+  for(let i=src.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[src[i],src[j]]=[src[j],src[i]]}queue=src}
+function next(){if(!queue.length)refill();const w=queue.pop();(used[deck.id]=used[deck.id]||new Set).add(w);$('card').className='card';show('play',w,'',deck.pics&&deck.pics[w]);return w}
+
+function start(d){deck=d;results=[];
+  try{if(typeof DeviceOrientationEvent!='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}
+  $('sheet').hidden=true;$('stage').hidden=false;$('card').className='card';$('tmr').textContent='';$('sc').textContent='';
+  holdT=0;show('ready','Forehead time',sensor?'Hold still to start, or tap':'Tap the screen to start');layout();
+  if(sensor)autoRot()}
+function countdown(){if(phase!='ready')return;phase='cd';$('card').dataset.p='cd';let n=3;
+  const step=()=>{if(phase!='cd')return;if(n>0){show('cd',String(n),deck.name);phase='cd';sfx.cd();n--;cdT.push(setTimeout(step,800))}else go()};step()}
+function go(){refill();endAt=performance.now()+secs*1000;armed=false;lastTick=-1;sfx.go();buzz(60);next();$('sc').textContent='0';tickUI();iv=setInterval(tickUI,100)}
+function tickUI(){const left=Math.max(0,endAt-performance.now()),s=Math.ceil(left/1000);
+  $('tmr').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('tmr').className=s<=5?'low':'';
+  if(s<=5&&s>0&&s!==lastTick){lastTick=s;sfx.tick()}if(left<=0)finish()}
+function answer(ok){if(phase!='play'||busy)return;busy=true;armed=false;const w=$('word').textContent;results.push({w,ok,p:deck.pics&&deck.pics[w]});$('pic').textContent='';
+  $('sc').textContent=results.filter(r=>r.ok).length;ok?(sfx.ok(),buzz(40)):(sfx.no(),buzz([30,40,30]));
+  $('card').className='card '+(ok?'ok':'no');$('word').textContent=ok?'Correct!':'Pass';$('sub').textContent='';fit();
+  busyT=setTimeout(()=>{busy=false;if(phase=='play')next()},700)}
+function finish(){clearInterval(iv);clearTimeout(busyT);busy=false;sfx.end();buzz([100,60,200]);$('card').className='card over';show('over',"Time's up!",'');$('tmr').textContent='0:00';
+  cdT.push(setTimeout(()=>{stopStage();results_()},1500))}
+function stopStage(){clearInterval(iv);clearTimeout(busyT);cdT.forEach(clearTimeout);cdT=[];busy=false;phase='idle';$('stage').hidden=true;
+  try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}try{lock&&lock.release();lock=null}catch(e){}}
+function results_(){const y=results.filter(r=>r.ok).length;$('rDeck').textContent=deck.name+' · '+secs+'s round';
+  $('rScore').textContent=y+(y==1?' point':' points');$('rNote').textContent=results.length?(results.length-y)+' passed':'No cards played';
+  $('rList').innerHTML=results.map(r=>`<li class="${r.ok?'y':'n'}"><span style="color:inherit">${r.p?r.p+' ':''}${esc(r.w)}</span><span>${r.ok?'Got it':'Passed'}</span></li>`).join('');$('sheet').hidden=false}
+
+/* ---------- input on the card ---------- */
+$('card').addEventListener('pointerdown',e=>{if(e.target.closest('.tools'))return;
+  if(phase=='ready'){countdown();return}
+  if(phase=='play'){const z=e.target.closest('#zOk,#zNo');if(z)answer(z.id=='zOk')}});
+$('turn').onclick=e=>{e.stopPropagation();rot=(rot+90)%360;store.set('rot',rot);layout()};
+$('quit').onclick=e=>{e.stopPropagation();stopStage()};
+$('again').onclick=()=>start(deck);
+$('home').onclick=()=>{$('sheet').hidden=true;scrollTo({top:0,behavior:'smooth'})};
+try{if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+addEventListener('keydown',e=>{if(phase=='play'){if(e.key=='ArrowLeft')answer(true);if(e.key=='ArrowRight')answer(false)}if(e.key=='Escape'&&phase!='idle')stopStage()});
+}
+</script>
+</body>
+</html>
